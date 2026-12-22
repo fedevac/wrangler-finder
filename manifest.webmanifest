@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#141210",
-  "theme_color": "#C2410C",
+  "background_color": "#050608",
+  "theme_color": "#07080B",
   "icons": [
     {
       "src": "./icons/icon-192.png",
@@ -48,6 +48,13 @@
       "short_name": "Trova Jeep",
       "description": "Avvia la navigazione a piedi verso la Jeep",
       "url": "./index.html?action=navigate",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Radar Bussola",
+      "short_name": "Radar",
+      "description": "Apri la bussola di precisione stile AirTag per gli ultimi metri",
+      "url": "./index.html?action=radar",
       "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
     }
   ]

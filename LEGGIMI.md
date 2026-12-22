@@ -1,6 +1,6 @@
 # Dov'è la Jeep? · Guida Rapida per Federico & Alice
 
-Web App (PWA) gratuita e leggerissima per condividere in tempo reale la posizione della vostra **Jeep Wrangler arancione** in centro storico tra **Federico (Android)** e **Alice (iPhone)**.
+Web App (PWA) gratuita e leggerissima per condividere in tempo reale la posizione della vostra **Jeep Wrangler Sahara arancione** in centro storico tra **Federico (Android 120Hz)** e **Alice (iPhone)**.
 
 Funziona al **100% gratis per sempre** usando **GitHub Pages** (per aprire l'app) e **Firebase Realtime Database — Piano Spark gratuito** (senza carta di credito e senza abbonamenti).
 
@@ -8,8 +8,9 @@ Funziona al **100% gratis per sempre** usando **GitHub Pages** (per aprire l'app
 
 ## Cosa c'è in questa cartella (`jeep-tracker/`)
 
-- `index.html`, `styles.css`, `app.js` — l'applicazione completa pronta da pubblicare
-- `manifest.webmanifest`, `sw.js`, `icons/` — supporto installazione come vera App su Android e iPhone (inclusa `apple-touch-icon.png` 180×180 con la Jeep Wrangler arancione)
+- `index.html`, `styles.css`, `app.js`, `jeep3d.js` — l'applicazione completa in stile **Diorama 3D Vivo + Minimalismo Estremo solo icone** con una vera **Jeep Wrangler Sahara arancione in 3D** posata sulla via coi fari accesi sull'asfalto
+- `vendor/` — motori grafici WebGL **MapLibre GL** e **Three.js** già inclusi in locale (zero chiavi API richieste, funzionano anche con cache offline)
+- `manifest.webmanifest`, `sw.js`, `icons/` — supporto installazione come vera App nativa su Android e iPhone (inclusa `apple-touch-icon.png` 180×180 con la Jeep Wrangler Sahara arancione)
 - `database.rules.json` — regole di sicurezza pronte da incollare su Firebase
 
 ---
@@ -33,7 +34,7 @@ Funziona al **100% gratis per sempre** usando **GitHub Pages** (per aprire l'app
 ## Passo 2 · Pubblicare l'App gratis su GitHub Pages (3 minuti)
 
 1. Accedi a [https://github.com](https://github.com) e crea un nuovo repository (pulsante **New**), ad esempio chiamato `jeep-tracker` (impostalo **Public** per usare GitHub Pages gratis — tanto né l'URL Firebase né la chiave segreta sono scritti nel codice!).
-2. Carica nella radice del repository **tutti i file e la cartella `icons/`** contenuti dentro `jeep-tracker/` (`Add file → Upload files`, trascina tutto e clicca **Commit changes**).
+2. Carica nella radice del repository **tutti i file e le cartelle `icons/` e `vendor/`** contenuti dentro `jeep-tracker/` (`Add file → Upload files`, trascina tutto e clicca **Commit changes**).
 3. Vai su **Settings** del repository → menu a sinistra **Pages**.
 4. Sotto **Build and deployment → Branch**, seleziona **`main`** (cartella `/ (root)`) e clicca **Save**.
 5. Dopo circa 60 secondi la vostra app sarà online all'indirizzo:
@@ -45,9 +46,9 @@ Funziona al **100% gratis per sempre** usando **GitHub Pages** (per aprire l'app
 
 ### Sul telefono Android di Federico
 1. Apri l'indirizzo GitHub Pages su **Chrome**.
-2. Incolla l'**URL Firebase** copiato al Passo 1, premi **Genera chiave** (oppure inventa una frase segreta di almeno 12 caratteri senza spazi) e tocca **Attiva sincronizzazione Firebase**.
+2. Tocca il tondino **`⋯`** in alto a destra → **Collega Firebase**, incolla l'**URL Firebase** copiato al Passo 1, premi **Genera** per la chiave segreta (almeno 12 caratteri) e tocca **Collega Firebase**.
 3. Tocca il menu di Chrome (**⋮** in alto a destra) → **Aggiungi a schermata Home** (o **Installa app**).
-4. Nell'app apri la scheda **Link per Alice** e tocca **Invia su WhatsApp / Condividi** per mandare il collegamento magico a tua sorella!
+4. Dal menu **`⋯`** apri **Condividi con Alice** e tocca **Invia su WhatsApp / Condividi**!
 
 ### Sull'iPhone di Alice (Zero codici da copiare!)
 1. Alice tocca il **link ricevuto su WhatsApp** e lo apre in **Safari**.
@@ -77,6 +78,7 @@ Non serve nemmeno tirare fuori il telefono dalla tasca o dalla borsa: appena spe
      - Aggiungi queste righe nel corpo JSON:
        - `lat` *(Testo)* → seleziona la variabile **Posizione attuale** → nella scheda dettagli scegli **Latitudine** *(anche se l'iPhone in italiano scrive la virgola es. `44,4949`, l'app la converte da sola!)*.
        - `lng` *(Testo)* → seleziona **Posizione attuale** → scegli **Longitudine**.
+       - `acc` *(Testo, opzionale ma consigliato)* → seleziona **Posizione attuale** → scegli **Precisione** (per disegnare sulla mappa il raggio reale `± X m`).
        - `by` *(Testo)* → scrivi `Alice`
        - `source` *(Testo)* → scrivi `bluetooth`
 4. Tocca **Fine**. Fatto!
@@ -98,6 +100,7 @@ Non serve nemmeno tirare fuori il telefono dalla tasca o dalla borsa: appena spe
           {
             "lat": "[last_loc_lat]",
             "lng": "[last_loc_long]",
+            "acc": "[last_loc_accuracy_horizontal]",
             "by": "Federico",
             "source": "bluetooth",
             "ts": { ".sv": "timestamp" }
@@ -107,8 +110,15 @@ Non serve nemmeno tirare fuori il telefono dalla tasca o dalla borsa: appena spe
 
 ---
 
-## Trucchi utili per il Centro Storico
+## Guida rapida ai controlli minimali & Diorama 3D Wrangler Sahara
 
-- **Il GPS nei vicoli stretti ha sbagliato di 20 metri?** Tocca il pulsante **Affina** in alto a destra sulla mappa, trascina la Jeep Wrangler arancione sull'angolo esatto della via (o tocca il punto preciso) e premi **Salva punto**.
-- **Lavaggio strade, ZTL o disco orario domani mattina?** Anche dopo che il Bluetooth ha salvato il posto in automatico, apri l'app e tocca **Nota / Orario**: puoi scegliere in un tocco *Lavaggio strade* + *Domani 08:00* e scaricare anche la **Sveglia .ics** sul calendario del telefono!
-- **Pulizia automatica**: non dovrete mai svuotare il database. Appena lo storico supera i 25 parcheggi, l'app conserva automaticamente gli ultimi 20 cancellando i più vecchi.
+- **Diorama 3D a tutto schermo**: la vostra **Jeep Wrangler Sahara arancione** (passaruota in tinta arancione, calandra a 7 feritoie con contorni arancioni, cornici fari e inserto paraurti argento satinato, pedane laterali nere, cerchi in lega Sahara bicolore e fari LED accesi sull'asfalto) è posata direttamente tra i palazzi 3D della via!
+  - **Tondino `F` / `A`** *(in alto a sinistra)*: scambia con un tocco tra il profilo di **Federico** e quello di **Alice**.
+  - **Tondino `⋯`** *(in alto a destra)*: apre il menu a scomparsa con *Storico parcheggi*, *Affina posizione col dito*, *Tema Giorno/Notte*, *Audio Chiusura ON/OFF*, *Condividi con Alice*, *Automazione Bluetooth* e *Collega Firebase*.
+  - **Tondino Mirino 3D** *(a destra)*: centra la Jeep e alterna tra vista panoramica dei tetti e **zoom ravvicinato 3D sulla Wrangler Sahara** (puoi anche toccare direttamente la Jeep 3D sulla strada!).
+  - **Tondino Radar Bussola** *(a destra)*: apre la schermata nera AMOLED stile *AirTag Precision Finding* con freccia direzionale luminosa fino a **`ECCOLA QUI!`**.
+  - **Capsula inferiore**:
+    - Tocca la **via a sinistra** (*es. Via Sant'Isaia 27*) per leggere o modificare la **nota rapida** e il **promemoria orario** (*Lavaggio strade*, *ZTL*, *Disco orario*) o scaricare la **Sveglia calendario `.ics`**.
+    - Tocca **`P`** per registrare il parcheggio col **Filtro GNSS Multi-Campione L1/L5** (scarto automatico dei rimbalzi sui muri dei vicoli + aggancio intelligente alla carreggiata *Smart Snap-to-Road*) accompagnato dal doppio *chirp* di chiusura e dal lampeggio delle 4 frecce sulla Jeep 3D!
+    - Tocca **`↗` arancione** per avviare subito la navigazione a piedi su Apple Maps (iPhone) o Google Maps (Android).
+- **Pulizia automatica**: appena lo storico supera i 25 parcheggi, l'app conserva automaticamente gli ultimi 20 cancellando i più vecchi, così il database gratuito Firebase resta leggerissimo per anni.

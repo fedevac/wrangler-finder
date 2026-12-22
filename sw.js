@@ -1,12 +1,16 @@
-const CACHE_NAME = 'jeep-wrangler-shell-v1';
-const TILE_CACHE = 'jeep-wrangler-tiles-v1';
+const CACHE_NAME = 'jeep-wrangler-shell-v3';
+const TILE_CACHE = 'jeep-wrangler-tiles-v3';
 
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
+  './jeep3d.js',
   './app.js',
   './manifest.webmanifest',
+  './vendor/maplibre-gl.css',
+  './vendor/maplibre-gl.js',
+  './vendor/three.min.js',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -48,8 +52,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for Leaflet CDN and map tiles so offline opening still renders the alley map
+  // Stale-while-revalidate for OpenFreeMap 3D vector tiles/styles/glyphs and fallback tiles
   if (
+    url.hostname.includes('tiles.openfreemap.org') ||
     url.hostname.includes('basemaps.cartocdn.com') ||
     url.hostname.includes('tile.openstreetmap.org') ||
     url.hostname.includes('unpkg.com')
