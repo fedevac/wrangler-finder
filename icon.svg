@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E1B18"/>
+      <stop offset="100%" stop-color="#110F0D"/>
+    </linearGradient>
+    <linearGradient id="bodyOrange" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF7A1A"/>
+      <stop offset="55%" stop-color="#E85D04"/>
+      <stop offset="100%" stop-color="#C2410C"/>
+    </linearGradient>
+    <linearGradient id="hoodHighlight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF9642"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#383532"/>
+      <stop offset="50%" stop-color="#23201E"/>
+      <stop offset="100%" stop-color="#181614"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed dark obsidian automotive tile (iOS & PWA friendly) -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="484" height="484" rx="98" fill="none" stroke="#2E2924" stroke-width="4"/>
+
+  <!-- Subtle topographic / compass ring behind the Jeep -->
+  <circle cx="256" cy="252" r="184" fill="none" stroke="#E85D04" stroke-opacity="0.16" stroke-width="3" stroke-dasharray="10 8"/>
+  <circle cx="256" cy="252" r="150" fill="#E85D04" fill-opacity="0.06"/>
+
+  <!-- Mud-terrain tires (left & right) -->
+  <g fill="#0A0908" stroke="#2B2723" stroke-width="3">
+    <rect x="64" y="276" width="66" height="138" rx="18"/>
+    <rect x="382" y="276" width="66" height="138" rx="18"/>
+  </g>
+  <!-- Tire tread notches -->
+  <g fill="#26221E">
+    <rect x="70" y="294" width="54" height="10" rx="4"/>
+    <rect x="70" y="320" width="54" height="10" rx="4"/>
+    <rect x="70" y="346" width="54" height="10" rx="4"/>
+    <rect x="70" y="372" width="54" height="10" rx="4"/>
+    <rect x="388" y="294" width="54" height="10" rx="4"/>
+    <rect x="388" y="320" width="54" height="10" rx="4"/>
+    <rect x="388" y="346" width="54" height="10" rx="4"/>
+    <rect x="388" y="372" width="54" height="10" rx="4"/>
+  </g>
+
+  <!-- Differential & axle bar -->
+  <rect x="126" y="366" width="260" height="14" rx="6" fill="#24201C"/>
+  <circle cx="256" cy="373" r="18" fill="#1C1916" stroke="#36302A" stroke-width="3"/>
+
+  <!-- Side mirrors -->
+  <rect x="86" y="158" width="30" height="24" rx="7" fill="#26221F" stroke="#3B3530" stroke-width="2"/>
+  <rect x="396" y="158" width="30" height="24" rx="7" fill="#26221F" stroke="#3B3530" stroke-width="2"/>
+
+  <!-- Jeep Wrangler Cabin / Windshield Frame in Punk'n Orange -->
+  <path d="M132 108 C132 96, 142 90, 156 90 L356 90 C370 90, 380 96, 380 108 L394 204 L118 204 Z" fill="url(#bodyOrange)" stroke="#9A3412" stroke-width="3"/>
+  <!-- Hardtop roof cap -->
+  <path d="M148 90 L364 90 C372 90, 376 82, 366 80 L146 80 C136 82, 140 90, 148 90 Z" fill="#292522"/>
+  <!-- Windshield glass -->
+  <path d="M148 110 L364 110 L374 188 L138 188 Z" fill="url(#glassGrad)"/>
+  <!-- Windshield reflection & rearview mirror -->
+  <polygon points="162,114 208,114 176,184 148,184" fill="#FFFFFF" fill-opacity="0.08"/>
+  <rect x="238" y="116" width="36" height="10" rx="4" fill="#12100E"/>
+
+  <!-- Trapezoidal Rubicon Fender Flares -->
+  <path d="M72 252 L134 224 L138 292 L66 292 Z" fill="#24201D" stroke="#3A342F" stroke-width="2.5"/>
+  <path d="M440 252 L378 224 L374 292 L446 292 Z" fill="#24201D" stroke="#3A342F" stroke-width="2.5"/>
+  <!-- Amber DRL fender lights -->
+  <rect x="78" y="262" width="36" height="9" rx="4.5" fill="#FBBF24"/>
+  <rect x="398" y="262" width="36" height="9" rx="4.5" fill="#FBBF24"/>
+
+  <!-- Sculpted Wrangler Hood -->
+  <path d="M126 202 L386 202 L376 228 L136 228 Z" fill="url(#hoodHighlight)"/>
+  <!-- Hood power dome -->
+  <path d="M178 202 L334 202 L326 218 L186 218 Z" fill="#C2410C" fill-opacity="0.45"/>
+
+  <!-- Iconic Punk'n Orange Front Grille Faceplate -->
+  <rect x="130" y="220" width="252" height="108" rx="22" fill="url(#bodyOrange)" stroke="#9A3412" stroke-width="3"/>
+
+  <!-- Round Halo LED Headlights -->
+  <g>
+    <circle cx="164" cy="264" r="24" fill="#181512"/>
+    <circle cx="164" cy="264" r="19" fill="#FFF7ED" stroke="#FDBA74" stroke-width="3.5"/>
+    <circle cx="164" cy="264" r="8" fill="#FFFFFF"/>
+
+    <circle cx="348" cy="264" r="24" fill="#181512"/>
+    <circle cx="348" cy="264" r="19" fill="#FFF7ED" stroke="#FDBA74" stroke-width="3.5"/>
+    <circle cx="348" cy="264" r="8" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Iconic 7-Slot Jeep Grille -->
+  <g fill="#161311">
+    <rect x="197" y="238" width="11" height="72" rx="5.5"/>
+    <rect x="215" y="238" width="11" height="72" rx="5.5"/>
+    <rect x="233" y="238" width="11" height="72" rx="5.5"/>
+    <rect x="250.5" y="238" width="11" height="72" rx="5.5"/>
+    <rect x="268" y="238" width="11" height="72" rx="5.5"/>
+    <rect x="286" y="238" width="11" height="72" rx="5.5"/>
+    <rect x="304" y="238" width="11" height="72" rx="5.5"/>
+  </g>
+
+  <!-- Heavy-duty Steel Front Bumper -->
+  <rect x="78" y="318" width="356" height="42" rx="14" fill="#211E1B" stroke="#38322D" stroke-width="3"/>
+  <!-- Fog lights -->
+  <circle cx="116" cy="339" r="8" fill="#FEF3C7"/>
+  <circle cx="396" cy="339" r="8" fill="#FEF3C7"/>
+  <!-- Winch fairlead plate -->
+  <rect x="216" y="329" width="80" height="20" rx="6" fill="#12100E" stroke="#3D3630" stroke-width="2"/>
+  <!-- Signature Punk'n Orange Rubicon Tow Hooks -->
+  <rect x="168" y="324" width="18" height="30" rx="6" fill="#FF6B00"/>
+  <rect x="326" y="324" width="18" height="30" rx="6" fill="#FF6B00"/>
+
+  <!-- Clean Orange Trail Badge / GPS Pin Chevron at Bottom -->
+  <path d="M214 424 L298 424 C306 424, 310 433, 304 439 L264 472 C259 476, 253 476, 248 472 L208 439 C202 433, 206 424, 214 424 Z" fill="url(#bodyOrange)"/>
+  <circle cx="256" cy="442" r="8" fill="#FFF7ED"/>
+</svg>
