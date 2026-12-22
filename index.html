@@ -1,0 +1,525 @@
+<!doctype html>
+<!--
+THESIS: Un cruscotto tattile da tasca per ritrovare o registrare con il solo pollice la Jeep Wrangler arancione nei vicoli del centro storico, rifiutando le dashboard piene di menu e card decorative.
+OWN-WORLD: Pietra travertino calda (#F5F2EB) e asfalto ossidiana (#161311) abbinati all'arancione anodizzato Punk'n Jeep (#C2410C / #E85D04), calandra vettoriale a 7 feritoie, tipografia tabulare nitida e tasti ad alto spessore tattile.
+STORY: Federico e Alice aprono l'app al freddo o di notte, vedono subito sulla mappa dov'è la Jeep, chi l'ha lasciata, eventuali scadenze di lavaggio strade/ZTL, e avviano la camminata o salvano il posto in un tocco.
+FIRST VIEWPORT: Mappa interattiva dei vicoli con pin Jeep Wrangler arancione in alto (50% schermo) saldata alla plancia operativa inferiore con stato conducente, banner conto alla rovescia e doppia azione primaria a portata di pollice.
+FORM: Strumento operativo map-first con plancia tattile inferiore su mobile e affiancata su desktop (Operate mode, brief-pinned Jeep Wrangler Punk'n Orange world).
+-->
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dov'è la Jeep? · Federico &amp; Alice</title>
+  <meta name="description" content="Posizione condivisa della Jeep Wrangler arancione in centro storico per Federico e Alice.">
+  <meta name="theme-color" content="#C2410C" id="metaThemeColor">
+
+  <!-- iOS Safari PWA essentials for Alice's iPhone -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Jeep Wrangler">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+
+  <!-- Standard Favicons & PWA Manifest -->
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  >
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Compact Bar: Brand + Active Driver Switcher (Federico / Alice) + Theme/Sync -->
+    <header class="topbar" role="banner">
+      <div class="brand-lockup">
+        <span class="brand-grille" aria-hidden="true">
+          <svg viewBox="0 0 64 40" width="38" height="24" focusable="false">
+            <rect x="1" y="2" width="62" height="36" rx="9" fill="#E85D04" stroke="#9A3412" stroke-width="2"/>
+            <circle cx="11" cy="20" r="6.2" fill="#FFF7ED" stroke="#161311" stroke-width="2"/>
+            <circle cx="53" cy="20" r="6.2" fill="#FFF7ED" stroke="#161311" stroke-width="2"/>
+            <g fill="#161311">
+              <rect x="20.5" y="9" width="2.6" height="22" rx="1.3"/>
+              <rect x="24.2" y="9" width="2.6" height="22" rx="1.3"/>
+              <rect x="27.9" y="9" width="2.6" height="22" rx="1.3"/>
+              <rect x="31.6" y="9" width="2.6" height="22" rx="1.3"/>
+              <rect x="35.3" y="9" width="2.6" height="22" rx="1.3"/>
+              <rect x="39.0" y="9" width="2.6" height="22" rx="1.3"/>
+              <rect x="42.7" y="9" width="2.6" height="22" rx="1.3"/>
+            </g>
+          </svg>
+        </span>
+        <div class="brand-titles">
+          <h1 class="app-title">Jeep Wrangler</h1>
+          <span class="sync-pill" id="syncStatusPill" aria-live="polite">Pronta</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="profile-toggle" role="group" aria-label="Chi sta usando il telefono">
+          <button type="button" class="profile-btn is-active" data-profile="Federico" id="btnProfileFederico" aria-pressed="true">
+            Federico
+          </button>
+          <button type="button" class="profile-btn" data-profile="Alice" id="btnProfileAlice" aria-pressed="false">
+            Alice
+          </button>
+        </div>
+
+        <button type="button" class="icon-btn" id="btnRefresh" title="Aggiorna posizione da Firebase" aria-label="Aggiorna posizione">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 15.5 6.36L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="btnThemeToggle" title="Cambia tema giorno/notte" aria-label="Cambia tema giorno o notte">
+          <svg id="iconMoon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="iconSun" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split/Stacked Workspace -->
+    <main class="workspace">
+      <!-- Map Viewport -->
+      <section class="map-stage" aria-label="Mappa posizione Jeep Wrangler">
+        <div id="map" class="map-canvas"></div>
+
+        <!-- Demo Mode Banner Ribbon on Map -->
+        <div class="demo-floating-bar hidden" id="demoBanner">
+          <span>Modalità Demo · Centro Storico</span>
+          <button type="button" class="demo-setup-link" id="btnDemoConfigure">Collega Firebase</button>
+        </div>
+
+        <!-- Floating Map Controls (Right edge, thumb-accessible) -->
+        <div class="map-fab-stack">
+          <button type="button" class="map-fab" id="btnCenterJeep" title="Centra sulla Jeep" aria-label="Centra mappa sulla Jeep">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="7"/>
+              <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+            </svg>
+            <span>Jeep</span>
+          </button>
+
+          <button type="button" class="map-fab" id="btnLocateMe" title="Mostra la mia posizione e distanza a piedi" aria-label="Mostra la mia posizione">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+            </svg>
+            <span>Io</span>
+          </button>
+
+          <button type="button" class="map-fab" id="btnToggleRefine" title="Sposta il pin nei vicoli stretti" aria-label="Affina punto sulla mappa">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+            <span>Affina</span>
+          </button>
+        </div>
+
+        <!-- Pin Refinement Confirmation Overlay Bar -->
+        <div class="refine-bar hidden" id="refineBar" role="region" aria-label="Affinamento posizione manuale">
+          <div class="refine-instructions">
+            <strong>Trascina la Jeep o tocca il vicolo esatto</strong>
+            <span id="refineCoordsPreview">44.49489, 11.34262</span>
+          </div>
+          <div class="refine-actions">
+            <button type="button" class="btn-secondary btn-compact" id="btnCancelRefine">Annulla</button>
+            <button type="button" class="btn-primary btn-compact" id="btnSaveRefine">Salva punto</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tactical Control Sheet -->
+      <section class="console-sheet" aria-label="Dettagli parcheggio e comandi">
+        <!-- Onboarding / First-Run Setup Card (Shown only before Demo or Firebase is configured) -->
+        <div class="setup-welcome hidden" id="welcomeCard">
+          <div class="welcome-header">
+            <img src="./icons/icon-192.png" alt="Icona Jeep Wrangler arancione" width="60" height="60" class="welcome-icon">
+            <div>
+              <h2>Configura la vostra Jeep</h2>
+              <p>Condividi in tempo reale tra Android e iPhone dove avete parcheggiato in centro storico, anche in automatico via Bluetooth.</p>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary btn-full" id="btnStartDemo">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            Prova subito la Demo (Centro Storico)
+          </button>
+
+          <div class="welcome-divider"><span>oppure collega il database gratuito</span></div>
+
+          <form id="quickSetupForm" class="stack-form" novalidate>
+            <div class="field-group">
+              <label for="welcomeDbUrl">URL Firebase Realtime Database</label>
+              <input
+                type="url"
+                id="welcomeDbUrl"
+                placeholder="https://jeep-fede-alice-default-rtdb.europe-west1.firebasedatabase.app"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              >
+            </div>
+            <div class="field-group">
+              <div class="label-row">
+                <label for="welcomeRoomKey">Chiave segreta di famiglia (min. 12 caratteri)</label>
+                <button type="button" class="text-action" id="btnGenerateWelcomeKey">Genera chiave</button>
+              </div>
+              <input
+                type="text"
+                id="welcomeRoomKey"
+                placeholder="es. wrangler-arancione-8k4m9p"
+                minlength="12"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              >
+            </div>
+            <button type="submit" class="btn-secondary btn-full">Attiva sincronizzazione Firebase</button>
+          </form>
+        </div>
+
+        <!-- Active Parking Console -->
+        <div id="activeConsole">
+          <!-- Current Spot Summary -->
+          <article class="spot-summary" aria-labelledby="spotAddressHeading">
+            <div class="spot-meta-row">
+              <div class="driver-pill" id="spotDriverBadge">
+                <span class="driver-dot" aria-hidden="true"></span>
+                <span id="spotDriverText">Lasciata da Federico</span>
+              </div>
+              <span class="source-pill" id="spotSourceBadge">Bluetooth Auto</span>
+              <time class="time-pill" id="spotTimeText" datetime="">23:42 · 9h fa</time>
+            </div>
+
+            <h2 class="spot-address" id="spotAddressHeading">Via de' Gombruti 14, Centro Storico</h2>
+
+            <div class="distance-strip" id="distanceStrip">
+              <span class="distance-chip" id="walkingDistanceText">Calcolo distanza a piedi...</span>
+              <span class="coords-chip" id="spotCoordsText">44.49421, 11.33874</span>
+            </div>
+
+            <!-- Note Display (or quick prompt if empty) -->
+            <div class="note-box" id="spotNoteBox">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+              <p id="spotNoteText">Dietro San Francesco, vicino all'edicola verde — strisce residenti</p>
+              <button type="button" class="inline-edit-btn" id="btnOpenNoteEditor">Modifica</button>
+            </div>
+          </article>
+
+          <!-- Smart Time Reminder Banner ("Spostare entro...") -->
+          <section class="reminder-banner hidden" id="reminderBanner" aria-label="Promemoria orario spostamento auto">
+            <div class="reminder-main">
+              <div class="reminder-status-row">
+                <span class="reminder-countdown" id="reminderCountdown">Tra 1h 42m</span>
+                <span class="reminder-deadline" id="reminderDeadlineText">Entro Gio 08:30</span>
+              </div>
+              <p class="reminder-reason" id="reminderReasonText">Lavaggio strade lato civici pari</p>
+            </div>
+            <div class="reminder-actions">
+              <button type="button" class="reminder-ics-btn" id="btnDownloadIcs" title="Aggiungi sveglia sul calendario iPhone o Android">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                <span>Sveglia .ics</span>
+              </button>
+              <button type="button" class="reminder-clear-btn" id="btnClearReminder" title="Rimuovi promemoria" aria-label="Rimuovi promemoria">
+                &times;
+              </button>
+            </div>
+          </section>
+
+          <!-- Inline Collapsible Note & Reminder Editor (PATCH current spot) -->
+          <section class="editor-panel hidden" id="noteEditorPanel" aria-label="Modifica nota e promemoria orario">
+            <form id="noteReminderForm" class="stack-form">
+              <div class="field-group">
+                <label for="inputNote">Nota o punto di riferimento</label>
+                <input
+                  type="text"
+                  id="inputNote"
+                  maxlength="180"
+                  placeholder="Es. Dietro San Francesco, vicino all'edicola"
+                >
+              </div>
+
+              <div class="preset-chips" aria-label="Motivi rapidi centro storico">
+                <button type="button" class="chip-btn" data-reason="Lavaggio strade">Lavaggio strade</button>
+                <button type="button" class="chip-btn" data-reason="Disco orario">Disco orario</button>
+                <button type="button" class="chip-btn" data-reason="Varco ZTL attivo">Varco ZTL</button>
+                <button type="button" class="chip-btn" data-reason="Mercato mattutino">Mercato</button>
+              </div>
+
+              <div class="split-fields">
+                <div class="field-group">
+                  <label for="inputRemindAt">Spostare entro (opzionale)</label>
+                  <input type="datetime-local" id="inputRemindAt">
+                </div>
+                <div class="field-group">
+                  <label for="inputRemindReason">Motivo scadenza</label>
+                  <input type="text" id="inputRemindReason" maxlength="80" placeholder="Es. Lavaggio strade 8:00">
+                </div>
+              </div>
+
+              <div class="quick-time-row">
+                <span class="quick-time-label">Orario rapido:</span>
+                <button type="button" class="chip-btn" data-quicktime="1h">+1 ora</button>
+                <button type="button" class="chip-btn" data-quicktime="2h">+2 ore</button>
+                <button type="button" class="chip-btn" data-quicktime="tomorrow8">Domani 08:00</button>
+                <button type="button" class="chip-btn" data-quicktime="clear">Nessuno</button>
+              </div>
+
+              <div class="editor-actions">
+                <button type="button" class="btn-secondary" id="btnCancelNoteEditor">Chiudi</button>
+                <button type="submit" class="btn-primary">Salva sul parcheggio</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Giant Thumb-Zone Primary Action Deck -->
+          <div class="action-deck">
+            <div class="nav-split-row">
+              <a
+                href="#map"
+                id="btnNavigateGoogle"
+                class="btn-primary btn-giant"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-6.5 8-13a8 8 0 1 0-16 0c0 6.5 8 13 8 13z"/>
+                  <circle cx="12" cy="9" r="3"/>
+                </svg>
+                <span>Portami alla Jeep</span>
+              </a>
+
+              <a
+                href="#map"
+                id="btnNavigateApple"
+                class="btn-secondary btn-apple-maps"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Apri percorso pedonale su Mappe di iPhone"
+              >
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
+                  <line x1="9" y1="3" x2="9" y2="18"/>
+                  <line x1="15" y1="6" x2="15" y2="21"/>
+                </svg>
+                <span>Mappe iOS</span>
+              </a>
+            </div>
+
+            <div class="park-row">
+              <button type="button" class="btn-park-here" id="btnParkHere">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="4"/>
+                  <path d="M9 17V7h4.5a3 3 0 0 1 0 6H9"/>
+                </svg>
+                <span id="btnParkHereLabel">Ho parcheggiato qui (Federico)</span>
+              </button>
+
+              <button type="button" class="btn-secondary btn-add-reminder" id="btnQuickReminder" title="Aggiungi nota o promemoria orario">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="13" r="8"/>
+                  <path d="M12 9v4l2.5 2.5"/>
+                  <path d="M5 3 2 6M22 6l-3-3"/>
+                </svg>
+                <span>Nota / Orario</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Navigation Tabs for History, Magic Link for Alice, Bluetooth Auto, and Firebase Settings -->
+          <nav class="subnav-tabs" role="tablist" aria-label="Sezioni strumenti e storico">
+            <button type="button" role="tab" class="tab-btn is-active" aria-selected="true" aria-controls="panelHistory" id="tabHistory" data-tab="History">
+              Storico
+            </button>
+            <button type="button" role="tab" class="tab-btn" aria-selected="false" aria-controls="panelShare" id="tabShare" data-tab="Share">
+              Per Alice
+            </button>
+            <button type="button" role="tab" class="tab-btn" aria-selected="false" aria-controls="panelBluetooth" id="tabBluetooth" data-tab="Bluetooth">
+              Bluetooth
+            </button>
+            <button type="button" role="tab" class="tab-btn" aria-selected="false" aria-controls="panelSettings" id="tabSettings" data-tab="Settings">
+              Database
+            </button>
+          </nav>
+
+          <!-- Panel 1: Recent Parking History (Last 10) -->
+          <section role="tabpanel" id="panelHistory" aria-labelledby="tabHistory" class="tab-panel">
+            <div class="section-heading-row">
+              <h3>Ultimi parcheggi della Jeep</h3>
+              <span class="count-badge" id="historyCountBadge">0 soste</span>
+            </div>
+            <ul class="history-list" id="historyList">
+              <!-- Populated dynamically -->
+            </ul>
+          </section>
+
+          <!-- Panel 2: One-Click Share Link for Alice (#cfg=...) -->
+          <section role="tabpanel" id="panelShare" aria-labelledby="tabShare" class="tab-panel hidden">
+            <h3>Condividi collegamento con Alice</h3>
+            <p class="section-lead">
+              Il collegamento include la configurazione cifrata dopo il simbolo <code>#</code> (non passa mai dai server di GitHub). Mandalo su WhatsApp ad Alice: le basterà aprirlo su iPhone e aggiungerlo alla schermata Home.
+            </p>
+
+            <div class="share-card">
+              <label for="magicLinkOutput">Collegamento diretto già configurato per Alice (iPhone)</label>
+              <input type="text" id="magicLinkOutput" readonly spellcheck="false">
+              <div class="share-btn-row">
+                <button type="button" class="btn-primary" id="btnCopyMagicLink">Copia link</button>
+                <button type="button" class="btn-secondary" id="btnNativeShareAlice">Invia su WhatsApp / Condividi</button>
+              </div>
+            </div>
+
+            <div class="ios-home-tip">
+              <strong>Su iPhone di Alice (Safari):</strong>
+              <ol>
+                <li>Apri il link ricevuto da Federico e verifica che in alto sia attivo <strong>Alice</strong>.</li>
+                <li>Tocca l'icona <strong>Condividi</strong> (quadrato con freccia in su) in basso su Safari.</li>
+                <li>Scegli <strong>Aggiungi alla schermata Home</strong>: apparirà l'icona della Jeep Wrangler arancione!</li>
+              </ol>
+            </div>
+          </section>
+
+          <!-- Panel 3: Bluetooth Auto-Save Configurator (iPhone Shortcuts + Android MacroDroid) -->
+          <section role="tabpanel" id="panelBluetooth" aria-labelledby="tabBluetooth" class="tab-panel hidden">
+            <h3>Salvataggio automatico Bluetooth</h3>
+            <p class="section-lead">
+              Quando spegni la Jeep Wrangler e il Bluetooth si scollega, il telefono invia una singola richiesta <code>POST</code> gratuita a Firebase anche tenendo il telefono in tasca.
+            </p>
+
+            <div class="os-switcher" role="group" aria-label="Scegli guida telefono">
+              <button type="button" class="os-btn is-active" id="btnBtAlice" data-btos="ios">
+                Alice · iPhone (Comandi Rapidi)
+              </button>
+              <button type="button" class="os-btn" id="btnBtFederico" data-btos="android">
+                Federico · Android (MacroDroid)
+              </button>
+            </div>
+
+            <div class="code-field">
+              <div class="label-row">
+                <label for="btEndpointOutput">1. URL POST Firebase personalizzato</label>
+                <button type="button" class="text-action" data-copytarget="btEndpointOutput">Copia URL</button>
+              </div>
+              <input type="text" id="btEndpointOutput" readonly spellcheck="false">
+            </div>
+
+            <div class="code-field">
+              <div class="label-row">
+                <label for="btPayloadOutput">2. Corpo JSON da incollare (Metodo: POST · Content-Type: application/json)</label>
+                <button type="button" class="text-action" data-copytarget="btPayloadOutput">Copia JSON</button>
+              </div>
+              <textarea id="btPayloadOutput" rows="6" readonly spellcheck="false"></textarea>
+            </div>
+
+            <!-- Step-by-step instructions tailored to selected OS -->
+            <div class="steps-box" id="btStepsIos">
+              <strong>4 passaggi su iPhone di Alice (app Comandi Rapidi):</strong>
+              <ol>
+                <li>Apri <strong>Comandi Rapidi</strong> &rarr; scheda <strong>Automazione</strong> &rarr; <strong>+</strong> &rarr; <strong>Bluetooth</strong> &rarr; scegli il viva voce della Jeep (es. <em>Uconnect</em>), seleziona <strong>Si disconnette</strong> e <strong>Esegui immediatamente</strong>.</li>
+                <li>Aggiungi l'azione <strong>Ottieni posizione attuale</strong> (precisione: <em>Migliore</em>).</li>
+                <li>Aggiungi l'azione <strong>Ottieni contenuto di URL</strong>: incolla l'URL qui sopra, imposta Metodo <strong>POST</strong> e Corpo richiesta <strong>JSON</strong> (oppure <em>File/Testo</em> con header <code>Content-Type: application/json</code>).</li>
+                <li>Inserisci i campi <code>lat</code> (variabile <em>Posizione attuale &rarr; Latitudine</em>), <code>lng</code> (<em>Longitudine</em>), <code>by</code> = <code>Alice</code>, <code>source</code> = <code>bluetooth</code>. Anche se iOS usa la virgola (es. <code>44,4949</code>), l'app la converte in automatico!</li>
+              </ol>
+            </div>
+
+            <div class="steps-box hidden" id="btStepsAndroid">
+              <strong>4 passaggi su Android di Federico (app gratuita MacroDroid):</strong>
+              <ol>
+                <li>Apri <strong>MacroDroid</strong> &rarr; <strong>Aggiungi Macro</strong> &rarr; <strong>Attivatori (Triggers)</strong>: <em>Connettività &rarr; Evento Bluetooth &rarr; Dispositivo disconnesso</em> e scegli il Bluetooth della Jeep.</li>
+                <li>In <strong>Azioni</strong> aggiungi <em>Posizione &rarr; Forza aggiornamento posizione</em> (opzionale, per fissare il GPS fresco appena sceso dall'auto).</li>
+                <li>Aggiungi l'azione <em>Web / Connettività &rarr; Richiesta HTTP</em>: Metodo <strong>POST</strong>, Tipo contenuto <code>application/json</code>, e incolla l'URL qui sopra.</li>
+                <li>Nel <strong>Corpo testo</strong> incolla il JSON qui sopra (contiene già i blocchi standard <code>[last_loc_lat]</code> e <code>[last_loc_long]</code> di MacroDroid e il timestamp automatico Firebase). Salva la macro!</li>
+              </ol>
+            </div>
+
+            <button type="button" class="btn-secondary btn-full" id="btnSimulateBluetooth">
+              Testa ora un invio Bluetooth simulato
+            </button>
+          </section>
+
+          <!-- Panel 4: Firebase Connection Settings -->
+          <section role="tabpanel" id="panelSettings" aria-labelledby="tabSettings" class="tab-panel hidden">
+            <h3>Connessione Firebase Realtime Database</h3>
+            <p class="section-lead">
+              Piano gratuito Spark: nessun costo, nessuna carta di credito. I vecchi parcheggi oltre i 25 vengono ripuliti automaticamente mantenendo sempre gli ultimi 20.
+            </p>
+
+            <form id="settingsForm" class="stack-form" novalidate>
+              <div class="field-group">
+                <label for="settingsDbUrl">URL Realtime Database</label>
+                <input
+                  type="url"
+                  id="settingsDbUrl"
+                  placeholder="https://progetto-default-rtdb.europe-west1.firebasedatabase.app"
+                  autocomplete="off"
+                  spellcheck="false"
+                >
+              </div>
+
+              <div class="field-group">
+                <div class="label-row">
+                  <label for="settingsRoomKey">Chiave segreta stanza (min. 12 caratteri)</label>
+                  <button type="button" class="text-action" id="btnGenerateSettingsKey">Nuova chiave casuale</button>
+                </div>
+                <input
+                  type="text"
+                  id="settingsRoomKey"
+                  placeholder="es. wrangler-arancione-8k4m9p"
+                  minlength="12"
+                  autocomplete="off"
+                  spellcheck="false"
+                >
+              </div>
+
+              <div class="settings-btn-row">
+                <button type="submit" class="btn-primary">Salva e sincronizza</button>
+                <button type="button" class="btn-secondary" id="btnSwitchToDemo">Usa dati Demo</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Accessible Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="./app.js"></script>
+</body>
+</html>

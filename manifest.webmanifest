@@ -1,0 +1,54 @@
+{
+  "name": "Dov'è la Jeep? · Federico & Alice",
+  "short_name": "Jeep Wrangler",
+  "description": "Posizione condivisa della Jeep Wrangler arancione in centro storico per Federico e Alice.",
+  "lang": "it-IT",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#141210",
+  "theme_color": "#C2410C",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ho parcheggiato qui",
+      "short_name": "Parcheggia",
+      "description": "Salva subito la posizione attuale della Jeep",
+      "url": "./index.html?action=park",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Portami alla Jeep",
+      "short_name": "Trova Jeep",
+      "description": "Avvia la navigazione a piedi verso la Jeep",
+      "url": "./index.html?action=navigate",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
